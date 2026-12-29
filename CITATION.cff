@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Image-Based Scabies Detection"
+abstract: "A reproducible deep learning workflow for classifying skin images into scabies and non-scabies using transfer learning with InceptionV3."
+type: software
+authors:
+  - given-names: "Azhar Aulia"
+    family-names: "Priatna"
+    email: "auliapriatnaazhar@gmail.com"
+repository-code: "https://github.com/azharaul/image-based-scabies-detection"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-29"
