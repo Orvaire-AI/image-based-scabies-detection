@@ -1,0 +1,124 @@
+# Image-Based Scabies Detection: Snakemake workflow.
+#
+# Chains data preparation (patient-level anti-leakage split + 1:1 train
+# balancing), two-stage Inception-v3 transfer learning (Esteva et al., 2017),
+# and clinical test-set evaluation.
+#
+# Settings live in config/config.yaml; select the mode there or via CLI:
+#   pixi run run-snakemake                              # mode=demo (CI / CPU)
+#   pixi run snakemake --cores 4 --config mode=full     # mode=full (GPU)
+
+
+configfile: "config/config.yaml"
+
+
+MODE = config["mode"]
+
+
+wildcard_constraints:
+    mode="demo|full",
+
+
+def prepare_params(wildcards):
+    return {
+        "seed": config["seed"],
+        "sources": config["sources"],
+        "metadata_files": config["metadata_files"],
+        "split": config["split"],
+        "positive_label": config["positive_label"],
+    }
+
+
+def train_params(wildcards):
+    return {
+        "seed": config["seed"],
+        "deterministic_ops": config.get("deterministic_ops", False),
+        "mode_cfg": config["modes"][wildcards.mode],
+        "model": config["model"],
+        "optimizer": config["optimizer"],
+        "evaluation": config["evaluation"],
+    }
+
+
+def eval_params(wildcards):
+    return {
+        "seed": config["seed"],
+        "img_size": config["modes"][wildcards.mode]["img_size"],
+        "batch_size": config["modes"][wildcards.mode]["batch_size"],
+        "evaluation": config["evaluation"],
+    }
+
+
+rule all:
+    default_target: True
+    input:
+        f"data/processed/{MODE}/split_manifest.csv",
+        f"results/{MODE}/model/head_training_log.csv",
+        f"results/{MODE}/model/training_log.csv",
+        f"results/{MODE}/model/run_metadata.json",
+        f"results/{MODE}/test_predictions.csv",
+        f"results/{MODE}/test_metrics.json",
+        f"results/{MODE}/source_metrics.tsv",
+        f"results/{MODE}/roc_curve.tsv",
+        f"results/{MODE}/pr_curve.tsv",
+
+
+rule prepare_dataset:
+    input:
+        skin_meta="data/raw/{mode}/" + config["metadata_files"]["skindisnet"],
+        code=["scripts/prepare_dataset.py", "scripts/scabiesml.py"],
+        cfg="config/config.yaml",
+    output:
+        manifest="data/processed/{mode}/split_manifest.csv",
+        raw_index="data/processed/{mode}/raw_index.csv",
+        overview="data/processed/{mode}/dataset_overview.tsv",
+        split_summary="data/processed/{mode}/split_before_after.tsv",
+        disease_bal="data/processed/{mode}/disease_balancing.tsv",
+        retention="data/processed/{mode}/retention_summary.tsv",
+        folds="data/processed/{mode}/fold_diagnostics.tsv",
+    log:
+        "results/{mode}/logs/prepare_dataset.log",
+    params:
+        settings=prepare_params,
+    shell:
+        "python scripts/prepare_dataset.py --mode {wildcards.mode} --config {input.cfg} > {log} 2>&1"
+
+
+rule train_model:
+    input:
+        manifest="data/processed/{mode}/split_manifest.csv",
+        code=["scripts/train_model.py", "scripts/scabiesml.py"],
+        cfg="config/config.yaml",
+    output:
+        model="results/{mode}/model/best_model.keras",
+        head_log="results/{mode}/model/head_training_log.csv",
+        finetune_log="results/{mode}/model/training_log.csv",
+        run_meta="results/{mode}/model/run_metadata.json",
+    log:
+        "results/{mode}/logs/train_model.log",
+    params:
+        settings=train_params,
+    shell:
+        "python scripts/train_model.py --mode {wildcards.mode} --config {input.cfg} "
+        "--manifest {input.manifest} --out-dir results/{wildcards.mode}/model > {log} 2>&1"
+
+
+rule evaluate_model:
+    input:
+        manifest="data/processed/{mode}/split_manifest.csv",
+        model="results/{mode}/model/best_model.keras",
+        code=["scripts/evaluate_model.py", "scripts/scabiesml.py"],
+        cfg="config/config.yaml",
+    output:
+        preds="results/{mode}/test_predictions.csv",
+        metrics="results/{mode}/test_metrics.json",
+        sources="results/{mode}/source_metrics.tsv",
+        roc="results/{mode}/roc_curve.tsv",
+        pr="results/{mode}/pr_curve.tsv",
+    log:
+        "results/{mode}/logs/evaluate_model.log",
+    params:
+        settings=eval_params,
+    shell:
+        "python scripts/evaluate_model.py --mode {wildcards.mode} --config {input.cfg} "
+        "--manifest {input.manifest} --model {input.model} --out-dir results/{wildcards.mode} > {log} 2>&1"
