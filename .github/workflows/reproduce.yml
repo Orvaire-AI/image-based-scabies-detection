@@ -2,8 +2,8 @@
 # that has never seen this project? GitHub gives us a fresh Linux machine and
 # a fresh clone of the repository on every run.
 #
-# From the Reproducible and Open Science project template (MIT). Copy it into
-# any project that has a pixi.toml with a `reproduce` task.
+# Adapted from the Khan Lab CBIO7501 Reproducible and Open Science template (MIT).
+
 name: Reproduce
 
 on:
@@ -22,10 +22,13 @@ jobs:
       - name: Install Pixi and the locked environment
         uses: prefix-dev/setup-pixi@v0.11.2
         with:
-          pixi-version: v0.83.0
+          pixi-version: v0.87.0
           locked: true   # fail if pixi.lock does not match pixi.toml
 
-      - name: Rebuild every result from raw data
+      - name: Citation file is valid
+        run: pixi exec cffconvert --validate -i CITATION.cff
+
+      - name: Rebuild every result from raw demo data
         run: pixi run reproduce
 
       - name: Committed files must not change when the analysis runs
