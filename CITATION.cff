@@ -1,13 +1,66 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite it as below."
-title: "Image-Based Scabies Detection"
-abstract: "A reproducible deep learning workflow for classifying skin images into scabies and non-scabies using transfer learning with InceptionV3."
+message: "If you use this software or workflow, please cite it as below, along with the underlying datasets and Esteva et al. (2017)."
+title: "Image-Based Scabies Detection: A Reproducible Inception-v3 Deep Learning Workflow"
+abstract: "A reproducible end-to-end deep learning pipeline (Pixi, Snakemake, Quarto, Docker/Apptainer, GitHub Actions CI) for classifying clinical skin images into scabies and non-scabies using Inception-v3 transfer learning with strict patient-level anti-leakage evaluation."
 type: software
 authors:
   - given-names: "Azhar Aulia"
     family-names: "Priatna"
     email: "auliapriatnaazhar@gmail.com"
+    affiliation: "Universitas YARSI"
 repository-code: "https://github.com/azharaul/image-based-scabies-detection"
 license: MIT
 version: 0.1.0
 date-released: "2026-12-29"
+keywords:
+  - reproducibility
+  - scabies
+  - dermatology
+  - deep learning
+  - transfer learning
+  - inception-v3
+  - snakemake
+  - quarto
+references:
+  - type: article
+    title: "Dermatologist-level classification of skin cancer with deep neural networks"
+    authors:
+      - family-names: "Esteva"
+        given-names: "Andre"
+      - family-names: "Kuprel"
+        given-names: "Brett"
+      - family-names: "Novoa"
+        given-names: "Roberto A."
+      - family-names: "Thrun"
+        given-names: "Sebastian"
+    journal: "Nature"
+    volume: 542
+    issue: 7639
+    start: 115
+    end: 118
+    year: 2017
+    doi: "10.1038/nature21056"
+  - type: data
+    title: "SkinDisNet: A Multi-Class Clinical Images and Metadata for Skin Disease (Version 2)"
+    authors:
+      - family-names: "Sultana"
+        given-names: "S."
+    year: 2025
+    doi: "10.17632/yj3md44hxg.2"
+  - type: data
+    title: "A Benchmark Image Dataset for Scabies Detection_2.0"
+    authors:
+      - family-names: "Shiblu"
+        given-names: "Mrithunjoy Das"
+      - family-names: "Aziz"
+        given-names: "Md Faisal Bin Abdul"
+      - family-names: "Mahmud"
+        given-names: "Tanjim"
+      - family-names: "Datta"
+        given-names: "Piklu"
+      - family-names: "Hridi"
+        given-names: "Nabonita Paul"
+      - family-names: "Zahra"
+        given-names: "Fatema"
+    year: 2025
+    doi: "10.17632/mg6sb9b8x4.1"
