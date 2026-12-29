@@ -1,0 +1,134 @@
+# Settings for the Image-Based Scabies Detection pipeline.
+# Change analysis settings here, not in Python code.
+
+# Execution mode:
+#   "demo" - fast synthetic image dataset for CI & clean-clone CPU checks
+#   "full" - real public datasets (SkinDisNet v2 + Scabies Benchmark 2.0),
+#            intended for GPU training (e.g. Google Colab NVIDIA L4)
+mode: demo
+
+# Global random seed for splitting, undersampling, shuffling, and training.
+seed: 42
+
+# Optional TensorFlow deterministic ops (slower on GPU, stricter repeatability).
+deterministic_ops: false
+
+# Supported raw image extensions.
+image_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".webp"]
+
+# Binary classification labels (index 0 = negative, index 1 = positive).
+classes: ["NON-SCABIES", "SCABIES"]
+positive_label: "SCABIES"
+
+# Source folders relative to data/raw/{mode}/, preserving the exact class
+# mapping used in the original study.
+sources:
+  - rel_dir: "SCAB_original/Scabies"
+    label: "SCABIES"
+    source_code: "SCABorig_Scabies"
+    dataset: "SCAB_original"
+    display_name: "Scabies"
+  - rel_dir: "SCAB_original/healthy"
+    label: "NON-SCABIES"
+    source_code: "SCABorig_Healthy"
+    dataset: "SCAB_original"
+    display_name: "Healthy"
+  - rel_dir: "SkinDisNet_2/Preprocessed/Scabies (SC)"
+    label: "SCABIES"
+    source_code: "SkinDis_SC"
+    dataset: "SkinDisNet"
+    display_name: "Scabies (SC)"
+  - rel_dir: "SkinDisNet_2/Preprocessed/Eczema (EC)"
+    label: "NON-SCABIES"
+    source_code: "SkinDis_EC"
+    dataset: "SkinDisNet"
+    display_name: "Eczema (EC)"
+  - rel_dir: "SkinDisNet_2/Preprocessed/Contact Dermatitis (CD)"
+    label: "NON-SCABIES"
+    source_code: "SkinDis_CD"
+    dataset: "SkinDisNet"
+    display_name: "Contact Dermatitis (CD)"
+  - rel_dir: "SkinDisNet_2/Preprocessed/Atopic Dermatitis (AD)"
+    label: "NON-SCABIES"
+    source_code: "SkinDis_AD"
+    dataset: "SkinDisNet"
+    display_name: "Atopic Dermatitis (AD)"
+  - rel_dir: "SkinDisNet_2/Preprocessed/Seborrheic Dermatitis (SD)"
+    label: "NON-SCABIES"
+    source_code: "SkinDis_SD"
+    dataset: "SkinDisNet"
+    display_name: "Seborrheic Dermatitis (SD)"
+  - rel_dir: "SkinDisNet_2/Preprocessed/Tinea Corporis (TC)"
+    label: "NON-SCABIES"
+    source_code: "SkinDis_TC"
+    dataset: "SkinDisNet"
+    display_name: "Tinea Corporis (TC)"
+
+# Metadata CSV paths relative to data/raw/{mode}/.
+metadata_files:
+  skindisnet: "SkinDisNet_2/SkinDisNet_Metadata.csv"
+  scab: "SCAB_original/SCAB_metadata_CSV.csv"
+
+# Two-stage patient-level StratifiedGroupKFold split and train-only balancing.
+split:
+  test_n_splits: 7
+  val_n_splits: 6
+  balance_train: true
+  preserve_healthy_in_train: true
+
+# Synthetic demo dataset settings (used by scripts/make_demo_data.py).
+demo_data:
+  seed: 7501
+  image_size: 96
+  patients_per_source:
+    SCABorig_Scabies: {patients: 10, images_per_patient: 3}
+    SCABorig_Healthy: {patients: 7, images_per_patient: 2}
+    SkinDis_SC: {patients: 11, images_per_patient: 3}
+    SkinDis_EC: {patients: 6, images_per_patient: 4}
+    SkinDis_CD: {patients: 6, images_per_patient: 4}
+    SkinDis_AD: {patients: 4, images_per_patient: 3}
+    SkinDis_SD: {patients: 4, images_per_patient: 3}
+    SkinDis_TC: {patients: 5, images_per_patient: 4}
+
+# Mode-specific training scale: identical architecture & split logic, scaled
+# runtime for CI smoke testing vs full GPU reproduction.
+modes:
+  demo:
+    img_size: 139
+    weights: null
+    batch_size: 16
+    head_epochs: 1
+    finetune_epochs: 1
+    early_stop_patience: 2
+  full:
+    img_size: 299
+    weights: "imagenet"
+    batch_size: 32
+    head_epochs: 5
+    finetune_epochs: 150
+    early_stop_patience: 10
+
+# Model architecture (Esteva et al., 2017; Szegedy et al., 2016).
+model:
+  backbone: "InceptionV3"
+  dropout_rate: 0.2
+  freeze_batchnorm_stats: true
+  augmentation:
+    rotation_factor: 0.5
+    fill_mode: "reflect"
+    flip_mode: "vertical"
+
+# Optimizer and learning rate schedule (Esteva et al., 2017 + small-dataset adaptation).
+optimizer:
+  name: "RMSprop"
+  rho: 0.9
+  momentum: 0.9
+  epsilon: 0.1
+  head_lr: 0.001
+  finetune_lr: 0.0001
+  lr_decay_factor: 16
+  lr_decay_every_epochs: 30
+
+# Clinical evaluation settings.
+evaluation:
+  decision_threshold: 0.5
