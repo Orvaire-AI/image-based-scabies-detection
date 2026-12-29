@@ -1,11 +1,14 @@
 # data/raw
 
-Raw data exactly as you received it.
+Input image datasets exactly as generated (`demo/`) or downloaded from Mendeley
+Data (`full/`).
 
-- **Never edit these files.** If something needs fixing, fix it in code and
-  write the result to `data/processed/`.
-- Get the files with a script (for example `pixi run download`), not by hand,
-  so anyone can get the same files.
-- Record where each file comes from and its checksum in `metadata/`.
-- The files are not committed to Git (see `.gitignore`); the download script
-  and the checksums are.
+- **Never edit files here.** Fix any preprocessing or labeling issues in code
+  and write outputs to `data/processed/`.
+- Nothing in this folder except this `README.md` is committed to Git.
+- Populate and verify files using:
+  - `pixi run get-data` (synthetic `demo/` dataset, verified against `metadata/checksums-demo.sha256`, set read-only)
+  - `pixi run get-full-data` (real public datasets from Mendeley Data, verified against `metadata/checksums-full.sha256`, extracted selectively and set read-only)
+- If you already downloaded `SkinDisNet_2.zip` and `SCAB_original.zip` locally,
+  pass `--local-archive-dir /path/to/folder` to `scripts/get_data.py full` to
+  reuse and verify them without re-downloading.

@@ -5,20 +5,56 @@ name = "image-based-scabies-detection"
 description = "A reproducible deep learning workflow for classifying skin images into scabies and non-scabies using transfer learning with InceptionV3."
 authors = ["Azhar Aulia Priatna <auliapriatnaazhar@gmail.com>"]
 channels = ["conda-forge", "bioconda"]
-platforms = ["linux-64", "osx-arm64", "osx-64", "win-64"]
+platforms = ["linux-64", "osx-arm64"]
 version = "0.1.0"
 
 [dependencies]
-python = "3.13.*"
+python = "3.12.*"
+numpy = ">=2.0,<2.3"
+pandas = ">=2.2,<3"
+pillow = ">=11,<13"
+matplotlib = ">=3.9,<4"
+scikit-learn = ">=1.6,<1.7"
+pyyaml = ">=6.0,<7"
+tqdm = ">=4.66,<5"
 quarto = ">=1.9"
 jupyterlab = ">=4"
-ipykernel = ">=7"
-pandas = ">=2"
-matplotlib = ">=3.9"
+ipykernel = ">=6"
 papermill = ">=2.6"   # Quarto needs it for report parameters (-P)
+snakemake-minimal = ">=9.0,<10"
+graphviz = ">=12"
+
+[pypi-dependencies]
+tensorflow = ">=2.20,<2.23"
+
+# Optional Linux NVIDIA GPU environment (e.g., Google Colab L4 or HPC GPU node).
+[feature.gpu]
+platforms = ["linux-64"]
+
+[feature.gpu.pypi-dependencies]
+tensorflow = { version = ">=2.20,<2.23", extras = ["and-cuda"] }
+
+[environments]
+default = { solve-group = "default" }
+gpu = { features = ["gpu"], solve-group = "gpu" }
 
 [tasks]
-check = { cmd = "python --version && quarto --version", description = "Check that the tools work" }
-# `reproduce` must rebuild every result from the raw data with one command.
-# The lessons replace this placeholder with real steps.
-reproduce = { cmd = "python -c \"print('Nothing to reproduce yet: add your steps to the reproduce task in pixi.toml')\"", description = "Rebuild all results from raw data" }
+check = { cmd = "python --version && quarto --version && python -c \"import tensorflow as tf, keras; print('TF', tf.__version__, 'Keras', keras.__version__, 'GPUs:', len(tf.config.list_physical_devices('GPU')))\"", description = "Check that Python, Quarto, TensorFlow, and Keras work" }
+
+# Data acquisition & checksum verification
+get-data = { cmd = "python scripts/get_data.py demo", description = "Generate synthetic demo images if needed and verify SHA-256 checksums" }
+get-full-data = { cmd = "python scripts/get_data.py full", description = "Download public SkinDisNet v2 and Scabies Benchmark 2.0 archives, verify SHA-256, and extract read-only" }
+
+# Workflow execution (Snakemake)
+run-snakemake = { cmd = "snakemake --cores 2 --config mode=demo", depends-on = ["get-data"], description = "Run the end-to-end Snakemake pipeline on the synthetic demo dataset" }
+run-snakemake-full = { cmd = "snakemake --cores 4 --config mode=full", depends-on = ["get-full-data"], description = "Run the full Snakemake pipeline on SkinDisNet v2 + Scabies Benchmark 2.0 (GPU recommended)" }
+rulegraph = { cmd = "snakemake --rulegraph | dot -Tsvg > docs/rulegraph.svg", description = "Regenerate docs/rulegraph.svg from workflow/Snakefile" }
+
+# Verification & reporting
+verify-split = { cmd = "python scripts/verify_pipeline.py --mode demo", depends-on = ["run-snakemake"], description = "Verify zero patient leakage, 1:1 train balance, and output integrity" }
+report = { cmd = "quarto render reports/scabies-report.qmd -P mode:demo", depends-on = ["verify-split"], description = "Render the Quarto report on the demo dataset" }
+report-full = { cmd = "quarto render reports/scabies-report.qmd -P mode:full --output-dir results/full/report", depends-on = ["run-snakemake-full"], description = "Render the Quarto report on the full dataset into results/full/report/" }
+
+# One-command entry points
+reproduce = { depends-on = ["report"], description = "Rebuild every demo result, verify invariants, and render the Quarto report" }
+reproduce-full = { depends-on = ["report-full"], description = "Download full public datasets, train InceptionV3, evaluate, and render the full report (GPU recommended)" }
