@@ -1,0 +1,7 @@
+# Quarto settings for this project (CBIO7501 lesson 07).
+project:
+  # Run report and notebook code from the project root so relative paths like
+  # "config/config.yaml" and "results/demo/test_metrics.json" work everywhere.
+  execute-dir: project
+  render:
+    - reports/*.qmd
