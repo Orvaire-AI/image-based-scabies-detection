@@ -11,7 +11,7 @@ Expected behavior:
 
 Unacceptable behavior includes harassment, personal attacks, discriminatory
 remarks, or publishing others' private information. Issues or concerns can be
-reported to the project maintainer at `auliapriatnaazhar@gmail.com`.
+reported to the project maintainer at `azhar.aulia@students.yarsi.ac.id`.
 
 Adapted from the Contributor Covenant, version 2.1
 (<https://www.contributor-covenant.org/version/2/1/code_of_conduct/>).

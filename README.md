@@ -9,7 +9,7 @@ Built following the five pillars and workflow standards of **Khan Lab CBIO7501:
 *The Art of Reproducible Research*** (Pixi, Snakemake, Quarto, Docker/Apptainer,
 FAIR metadata/checksums, and automated clean-clone GitHub Actions CI).
 
-Author: Azhar Aulia Priatna (Universitas YARSI)
+Authors: Azhar Aulia Priatna, Aidan Pitra Habibie, and Muhammad Daffa Indra Pradana (Universitas YARSI)
 
 ## Publication and Methodological Basis
 
@@ -171,5 +171,5 @@ cite Esteva et al. (2017) as well as both public dataset DOIs listed above.
 
 ## Contact
 
-- **Author:** Azhar Aulia Priatna — `auliapriatnaazhar@gmail.com`
+- **Authors:** Azhar Aulia Priatna (`azhar.aulia@students.yarsi.ac.id`), Aidan Pitra Habibie, and Muhammad Daffa Indra Pradana
 - **Issues & reproducibility reports:** <https://github.com/azharaul/image-based-scabies-detection/issues>

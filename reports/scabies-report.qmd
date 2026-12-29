@@ -1,7 +1,10 @@
 ---
 title: "Image-Based Detection for Scabies"
 subtitle: "A reproducible Inception-v3 transfer learning pipeline with patient-level anti-leakage evaluation"
-author: "Azhar Aulia Priatna"
+author:
+  - "Azhar Aulia Priatna"
+  - "Aidan Pitra Habibie"
+  - "Muhammad Daffa Indra Pradana"
 date: today
 format:
   html:

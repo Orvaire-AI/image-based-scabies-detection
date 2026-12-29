@@ -3,7 +3,11 @@
 [workspace]
 name = "image-based-scabies-detection"
 description = "A reproducible deep learning workflow for classifying skin images into scabies and non-scabies using transfer learning with InceptionV3."
-authors = ["Azhar Aulia Priatna <auliapriatnaazhar@gmail.com>"]
+authors = [
+  "Azhar Aulia Priatna <azhar.aulia@students.yarsi.ac.id>",
+  "Aidan Pitra Habibie",
+  "Muhammad Daffa Indra Pradana",
+]
 channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64", "osx-arm64"]
 version = "0.1.0"
